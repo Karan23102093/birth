@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎉 Happy Birthday!</title>
+  <meta name="description" content="A cute single-page birthday wishes website. Edit the name and message, then celebrate with confetti!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: radial-gradient(1200px 800px at 10% -10%, #ffe2f8, transparent 40%),
+            radial-gradient(1000px 700px at 110% 10%, #e0f7ff, transparent 40%),
+            linear-gradient(180deg, #fff9ff 0%, #f7fcff 100%);
+      --primary:#7c3aed; /* purple */
+      --accent:#ff5f91;  /* pink */
+      --ink:#1f2937;     /* gray-800 */
+      --muted:#6b7280;   /* gray-500 */
+      --card:#ffffffcc;  /* translucent white */
+      --ring: 0 10px 30px rgba(124,58,237,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg); color:var(--ink);
+    }
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+
+    /* Hero */
+    .hero{
+      position:relative;
+      border-radius:24px; overflow:hidden; background:linear-gradient(135deg,#fce7f3,#e9d5ff 40%,#dbeafe);
+      box-shadow:var(--ring); padding:32px; display:grid; grid-template-columns:1.1fr .9fr; gap:24px; align-items:center;
+    }
+    @media (max-width:900px){.hero{grid-template-columns:1fr}}
+    .title{font-size:clamp(28px,5vw,52px); line-height:1.1; margin:0; font-weight:800; letter-spacing:.5px}
+    .script{font-family:"Great Vibes", cursive; font-size:clamp(40px,8vw,88px); color:var(--accent); text-shadow:0 6px 24px rgba(255,95,145,.35)}
+    .sub{color:var(--muted); margin-top:8px}
+    .card{background:var(--card); backdrop-filter: blur(8px); border:1px solid #ffffff88; border-radius:20px; padding:18px; box-shadow:0 4px 20px rgba(0,0,0,.06)}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media (max-width:700px){.row{grid-template-columns:1fr}}
+    label{font-size:12px; color:var(--muted)}
+    input, textarea, button, select{
+      width:100%; padding:12px 14px; border-radius:12px; border:1px solid #e5e7eb; outline:none; font:inherit; background:#fff;
+    }
+    textarea{min-height:88px; resize:vertical}
+    .btn{cursor:pointer; background:linear-gradient(135deg, var(--primary), #a855f7); color:#fff; border:none; font-weight:700; letter-spacing:.2px; box-shadow:0 8px 24px rgba(124,58,237,.35)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .controls{display:flex; gap:12px; flex-wrap:wrap}
+    .controls .btn{flex:1 1 180px}
+
+    /* Balloons */
+    .balloons{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+    .balloon{position:absolute; bottom:-120px; width:60px; height:80px; border-radius:50% 50% 45% 55%/55% 55% 45% 45%; opacity:.9;
+             box-shadow:inset -10px -12px 24px rgba(0,0,0,.07); animation:float 14s linear infinite}
+    .balloon::after{content:""; position:absolute; bottom:-30px; left:50%; width:2px; height:40px; background:#cbd5e1}
+    @keyframes float{
+      0%{transform:translateY(0) translateX(0)}
+      50%{transform:translateY(-60vh) translateX(20px)}
+      100%{transform:translateY(-120vh) translateX(-10px)}
+    }
+
+    /* Wish section */
+    .wish{ margin-top:28px; text-align:center}
+    .wish h2{font-size:clamp(24px,4vw,40px); margin:0 0 6px}
+    .wish p{max-width:800px; margin:10px auto; color:#374151}
+    .signature{font-weight:600; color:#6d28d9}
+
+    /* Gallery cards */
+    .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px}
+    @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:600px){.grid{grid-template-columns:1fr}}
+    .mini{padding:18px; border-radius:16px; background:#fff; border:1px solid #eef2ff}
+    .mini h4{margin:0 0 8px}
+
+    /* Footer */
+    footer{margin:36px 0 12px; text-align:center; color:var(--muted); font-size:14px}
+
+    /* Confetti canvas overlays */
+    #confetti{position:fixed; inset:0; pointer-events:none}
+
+    /* Toast */
+    .toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 14px; border-radius:12px; opacity:0; transition:opacity .3s, transform .3s; box-shadow:0 10px 20px rgba(0,0,0,.25)}
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px)}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <section class="hero">
+      <div>
+        <h1 class="title">Make a wish, <span id="nameSpan" class="script">Friend</span>! 🎂</h1>
+        <p class="sub">Customize the name & message below, then press <b>Celebrate</b> to launch confetti.
+          Share a link that remembers your text. ✨</p>
+
+        <div class="card" aria-label="birthday form">
+          <div class="row">
+            <div>
+              <label for="to">To</label>
+              <input id="to" placeholder="Birthday person's name" />
+            </div>
+            <div>
+              <label for="from">From</label>
+              <input id="from" placeholder="Your name" />
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <label for="message">Message</label>
+            <textarea id="message" placeholder="Wishing you a day filled with love, laughter, and cake!"></textarea>
+          </div>
+          <div class="controls" style="margin-top:14px">
+            <button class="btn" id="go">🎉 Celebrate</button>
+            <button class="btn" id="copy">🔗 Copy Share Link</button>
+            <button class="btn" id="reset">♻️ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="balloons" aria-hidden="true" id="balloons"></div>
+    </section>
+
+    <section class="wish">
+      <h2 id="wishTitle">Happy Birthday, <span id="who">Friend</span>! 🎈</h2>
+      <p id="wishText">Wishing you a day as bright as your smile and a year as sweet as your favorite cake. May all your dreams take flight! ✨</p>
+      <p class="signature" id="signature">— From Your Friend</p>
+
+      <div class="grid">
+        <div class="mini">
+          <h4>🎂 Cake Wish</h4>
+          <p>May your life be layered with joy, iced with success, and sprinkled with love.</p>
+        </div>
+        <div class="mini">
+          <h4>🎁 Gift Wish</h4>
+          <p>May every moment today unwrap a new reason to smile.</p>
+        </div>
+        <div class="mini">
+          <h4>🌟 Star Wish</h4>
+          <p>Keep shining—this year is yours to sparkle and soar!</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Made with ❤️ for special days. Tip: Add <code>?to=Asha&from=Ravi&msg=Have%20a%20fantastic%20year!</code> to the URL.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Link copied!</div>
+
+  <script>
+    // ——— Helper: read & write URL params so it's easy to share ———
+    const $ = (sel) => document.querySelector(sel);
+    const params = new URLSearchParams(location.search);
+    const elements = {
+      to: $('#to'), from: $('#from'), message: $('#message'),
+      who: $('#who'), wishTitle: $('#wishTitle'), wishText: $('#wishText'), signature: $('#signature'), nameSpan: $('#nameSpan')
+    };
+
+    function applyFromParams(){
+      const to = params.get('to') || 'Friend';
+      const from = params.get('from') || 'Your Friend';
+      const msg = params.get('msg') || 'Wishing you a day as bright as your smile and a year as sweet as your favorite cake. May all your dreams take flight! ✨';
+      elements.to.value = to;
+      elements.from.value = from;
+      elements.message.value = msg;
+      updatePreview();
+    }
+
+    function updatePreview(){
+      const to = elements.to.value.trim() || 'Friend';
+      const from = elements.from.value.trim() || 'Your Friend';
+      const msg = elements.message.value.trim() || 'Wishing you a day as bright as your smile and a year as sweet as your favorite cake. May all your dreams take flight! ✨';
+
+      elements.who.textContent = to;
+      elements.nameSpan.textContent = to;
+      elements.wishText.textContent = msg;
+      elements.signature.textContent = `— From ${from}`;
+    }
+
+    // ——— Copy share link ———
+    $('#copy').addEventListener('click', async () => {
+      const to = encodeURIComponent(elements.to.value.trim());
+      const from = encodeURIComponent(elements.from.value.trim());
+      const msg = encodeURIComponent(elements.message.value.trim());
+      const url = `${location.origin}${location.pathname}?to=${to}&from=${from}&msg=${msg}`;
+      try{
+        await navigator.clipboard.writeText(url);
+        showToast('Link copied!');
+      }catch(e){
+        showToast('Copy failed. Long-press to select.');
+      }
+    });
+
+    function showToast(text){
+      const t = $('#toast');
+      t.textContent = text; t.classList.add('show');
+      setTimeout(()=> t.classList.remove('show'), 1800);
+    }
+
+    // ——— Reset ———
+    $('#reset').addEventListener('click', () => {
+      elements.to.value = '';
+      elements.from.value = '';
+      elements.message.value = '';
+      updatePreview();
+    });
+
+    // ——— Live preview ———
+    ['input','keyup','change'].forEach(evt => {
+      elements.to.addEventListener(evt, updatePreview);
+      elements.from.addEventListener(evt, updatePreview);
+      elements.message.addEventListener(evt, updatePreview);
+    });
+
+    // ——— Balloons ———
+    const colors = ['#f472b6','#60a5fa','#34d399','#f59e0b','#a78bfa','#fb7185'];
+    const balloons = $('#balloons');
+    for(let i=0;i<14;i++){
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = Math.random()*100 + '%';
+      b.style.animationDelay = (Math.random()*-12) + 's';
+      b.style.background = colors[i%colors.length];
+      b.style.opacity = .75 + Math.random()*.2;
+      balloons.appendChild(b);
+    }
+
+    // ——— Confetti (tiny, fast, no deps) ———
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W, H, confetti = [], running = false;
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight }
+    addEventListener('resize', resize); resize();
+
+    function burst(x=W/2, y=H/3, n=180){
+      for(let i=0;i<n;i++){
+        const angle = Math.random()*Math.PI*2;
+        const speed = 2 + Math.random()*6;
+        confetti.push({
+          x, y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed - 4,
+          size: 6 + Math.random()*6,
+          rot: Math.random()*Math.PI,
+          vr: (Math.random()-.5)*.4,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          life: 80 + Math.random()*40
+        });
+      }
+      if(!running){ running = true; requestAnimationFrame(tick); }
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      confetti = confetti.filter(c => c.life>0);
+      for(const c of confetti){
+        c.vy += 0.15; // gravity
+        c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= 1;
+        ctx.save();
+        ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size/2, -c.size/2, c.size, c.size*0.6);
+        ctx.restore();
+      }
+      if(confetti.length>0){ requestAnimationFrame(tick); } else { running=false; }
+    }
+
+    // Celebrate button triggers confetti + gentle scroll
+    $('#go').addEventListener('click', () => {
+      updatePreview();
+      burst(W/2, H*0.25, 220);
+      window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+    });
+
+    // Apply initial values from URL if present
+    applyFromParams();
+  </script>
+</body>
+</html>
